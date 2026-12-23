@@ -118,14 +118,14 @@
   <canvas id="confetti-canvas"></canvas>
 
   <!-- Horní lišta s názvem a tajenkou -->
-  <header class="w-full max-w-7xl mx-auto px-4 pt-5 pb-3">
+  <header class="w-full max-w-4xl mx-auto px-4 pt-5 pb-3">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
       <div>
         <p class="text-xs uppercase tracking-[0.25em] text-amber-400 font-semibold mb-1">
           Marvel Cinematic Universe • Vánoční Šifra
         </p>
         <h1 class="font-cinzel text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500">
-          Soustředná otáčecí kolečka
+          Marvel Vánoční Kvíz
         </h1>
       </div>
 
@@ -164,85 +164,11 @@
     </div>
   </header>
 
-  <!-- Hlavní obsah: Vlevo interaktivní kolečka, vpravo panel s otázkou a ovládáním -->
-  <main class="w-full max-w-7xl mx-auto px-4 py-3 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Hlavní obsah: Čistý a přehledný panel s otázkou a navigací -->
+  <main class="w-full max-w-4xl mx-auto px-4 py-3 flex-1 flex flex-col gap-4">
 
-    <!-- Levý sloupec: Soustředná otáčecí kolečka (SVG) -->
-    <section class="lg:col-span-6 flex flex-col items-center">
-      <div class="relative w-full max-w-[460px] aspect-square mx-auto flex items-center justify-center">
-        <!-- SVG Šifrovací stroj -->
-        <svg id="cipher-svg" viewBox="0 0 500 500" class="w-full h-full wheel-svg drop-shadow-2xl">
-          <defs>
-            <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.95"/>
-              <stop offset="55%" stop-color="#0369a1" stop-opacity="0.85"/>
-              <stop offset="100%" stop-color="#0f172a" stop-opacity="1"/>
-            </radialGradient>
-            <radialGradient id="bgWheelGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#1e293b"/>
-              <stop offset="100%" stop-color="#090d16"/>
-            </radialGradient>
-            <linearGradient id="goldRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fde68a"/>
-              <stop offset="50%" stop-color="#f59e0b"/>
-              <stop offset="100%" stop-color="#b45309"/>
-            </linearGradient>
-          </defs>
-
-          <!-- Vnější dekorativní kruh portálu -->
-          <circle cx="250" cy="250" r="240" fill="url(#bgWheelGrad)" stroke="url(#goldRingGrad)" stroke-width="3" opacity="0.95"/>
-          <circle cx="250" cy="250" r="232" fill="none" stroke="rgba(34,211,238,0.25)" stroke-width="1" stroke-dasharray="6 6"/>
-
-          <!-- 1. Vnější pevný prstenec: 20 očíslovaných políček otázek -->
-          <g id="outer-ring-group"></g>
-
-          <!-- 2. Střední otočný prstenec A: Výběr odpovědi (A, B, C, D) -->
-          <g id="answer-ring-group" class="ring-transition" style="transform-origin: 250px 250px; cursor: grab;"></g>
-
-          <!-- 3. Vnitřní otočný prstenec B: Tajenka (písmena na obvodu) -->
-          <g id="secret-ring-group" class="ring-transition" style="transform-origin: 250px 250px;"></g>
-
-          <!-- Středový Arc Reactor -->
-          <circle cx="250" cy="250" r="56" fill="url(#coreGrad)" stroke="#38bdf8" stroke-width="3"/>
-          <circle cx="250" cy="250" r="44" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-dasharray="4 4"/>
-          <text id="core-question-num" x="250" y="246" text-anchor="middle" dominant-baseline="middle" fill="#f8fafc" font-family="Cinzel, serif" font-size="22" font-weight="700">1</text>
-          <text id="core-secret-char" x="250" y="272" text-anchor="middle" dominant-baseline="middle" fill="#fde68a" font-size="13" font-weight="700">?</text>
-
-          <!-- Čtecí šipka / okénko nahoře na 12. hodině -->
-          <g class="indicator-arrow">
-            <polygon points="250,24 238,4 262,4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
-            <line x1="250" y1="24" x2="250" y2="195" stroke="rgba(251, 191, 36, 0.35)" stroke-width="2" stroke-dasharray="4 4"/>
-          </g>
-        </svg>
-      </div>
-
-      <!-- Rychlé ovládání otáčení kolečka -->
-      <div class="mt-3 w-full max-w-[460px] flex flex-col gap-2">
-        <div class="flex items-center justify-between gap-2 bg-slate-900/75 border border-slate-700/80 rounded-xl p-2.5">
-          <button id="btn-prev-q" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer">
-            ◀ Předchozí otázka
-          </button>
-          <span class="text-xs text-slate-400 text-center">
-            Otáčej kolečkem A/B/C/D<br>nebo klikej na čísla 1–20
-          </span>
-          <button id="btn-next-q" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer">
-            Další otázka ▶
-          </button>
-        </div>
-
-        <div class="flex items-center justify-center gap-3">
-          <button id="btn-spin-left" class="flex-1 py-2.5 px-4 rounded-xl bg-cyan-950/80 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-200 font-semibold text-sm transition cursor-pointer">
-            ⟲ Otočit prstenec vlevo
-          </button>
-          <button id="btn-spin-right" class="flex-1 py-2.5 px-4 rounded-xl bg-cyan-950/80 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-200 font-semibold text-sm transition cursor-pointer">
-            Otočit prstenec vpravo ⟳
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Pravý sloupec: Panel s aktivní otázkou, výběrem odpovědi a vysvětlením -->
-    <section class="lg:col-span-6 flex flex-col gap-4">
+    <!-- Panel s aktivní otázkou, výběrem odpovědi a vysvětlením -->
+    <section class="w-full flex flex-col gap-4">
       <div class="bg-slate-900/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl">
         <!-- Hlavička otázky -->
         <div class="flex items-center justify-between gap-2 mb-3">
@@ -262,6 +188,16 @@
         <!-- 4 možnosti odpovědi (A, B, C, D) -->
         <div id="options-container" class="grid grid-cols-1 gap-2.5 mb-5">
           <!-- Generováno JavaScriptem -->
+        </div>
+
+        <!-- Navigace Předchozí / Další -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <button id="btn-prev-q" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer">
+            ◀ Předchozí
+          </button>
+          <button id="btn-next-q" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer">
+            Další ▶
+          </button>
         </div>
 
         <!-- Akční tlačítka: Uložit volbu + Nápověda + Vyhodnotit -->
@@ -293,17 +229,18 @@
 
       <!-- Stručný návod jak hrát -->
       <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-4 text-xs text-slate-400 leading-relaxed">
-        <p class="font-semibold text-slate-300 mb-1">Jak šifrovací kolečko funguje?</p>
+        <p class="font-semibold text-slate-300 mb-1">Jak šifra funguje?</p>
         <p>
-          Vyber si číslo otázky (<strong class="text-slate-200">1–20</strong>) na vnějším prstenci. Poté natoč vnitřní prstenec s písmeny
-          <strong class="text-amber-300">A, B, C, D</strong> pod horní zlatou šipku (tažením myší, prstem, tlačítky nebo přímým kliknutím na odpověď)
-          a stiskni <strong class="text-amber-300">Zamknout odpověď</strong>. Za každou správnou odpověď se odhalí jedno písmeno tajenky!
+          Klikni na libovolné políčko v horní tajence (<strong class="text-slate-200">1–20</strong>), vyber odpověď
+          <strong class="text-amber-300">A, B, C nebo D</strong> a stiskni <strong class="text-amber-300">Uložit odpověď</strong>.
+          Správnost se neprozradí hned – až po zodpovězení všech 20 otázek stiskni tlačítko
+          <strong class="text-emerald-300">Vyhodnotit a odhalit tajenku</strong>. U správných odpovědí uvidíš pravé písmeno tajenky, u špatných náhodné písmeno!
         </p>
       </div>
     </section>
   </main>
 
-  <footer class="w-full max-w-7xl mx-auto px-4 py-4 text-center text-xs text-slate-500">
+  <footer class="w-full max-w-4xl mx-auto px-4 py-4 text-center text-xs text-slate-500">
     Marvel Cinematic Universe • Vánoční interaktivní šifra • Všechna práva k filmům náleží Marvel Studios
   </footer>
 
@@ -485,198 +422,11 @@
 
     // Stav aplikace
     let currentQIndex = 0; // 0 až 19
-    let selectedOptionIndex = 0; // 0 až 3 (které písmeno A/B/C/D je právě pod horní šipkou)
-    let answerRingAngle = 0; // úhel otočení prstence odpovědí (po 90°)
+    let selectedOptionIndex = 0; // 0 až 3 (vybraná možnost A/B/C/D)
     let userAnswers = new Array(TOTAL_Q).fill(null); // uložená volba hráče (0–3 nebo null)
     let isEvaluated = false; // zda již hráč vyhodnotil celou tajenku
     let displayedChars = new Array(TOTAL_Q).fill('_'); // aktuálně zobrazené znaky v tajence
     let solved = new Array(TOTAL_Q).fill(false); // pro vizuální označení správných po vyhodnocení
-
-    // SVG pomocné funkce
-    const SVG_NS = "http://www.w3.org/2000/svg";
-    function createSvgEl(tag, attrs = {}) {
-      const el = document.createElementNS(SVG_NS, tag);
-      for (const [k, v] of Object.entries(attrs)) {
-        el.setAttribute(k, v);
-      }
-      return el;
-    }
-
-    function polarToCartesian(cx, cy, r, angleDeg) {
-      const rad = (angleDeg - 90) * Math.PI / 180.0;
-      return {
-        x: cx + r * Math.cos(rad),
-        y: cy + r * Math.sin(rad)
-      };
-    }
-
-    function describeArcSegment(cx, cy, innerR, outerR, startAngle, endAngle) {
-      const p1 = polarToCartesian(cx, cy, outerR, startAngle);
-      const p2 = polarToCartesian(cx, cy, outerR, endAngle);
-      const p3 = polarToCartesian(cx, cy, innerR, endAngle);
-      const p4 = polarToCartesian(cx, cy, innerR, startAngle);
-      const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
-      return [
-        "M", p1.x, p1.y,
-        "A", outerR, outerR, 0, largeArc, 1, p2.x, p2.y,
-        "L", p3.x, p3.y,
-        "A", innerR, innerR, 0, largeArc, 0, p4.x, p4.y,
-        "Z"
-      ].join(" ");
-    }
-
-    // Vykreslení vnějšího prstence (20 otázek)
-    function buildOuterRing() {
-      const group = document.getElementById('outer-ring-group');
-      group.innerHTML = '';
-      const step = 360 / TOTAL_Q; // 18°
-
-      for (let i = 0; i < TOTAL_Q; i++) {
-        const start = i * step - step / 2;
-        const end = start + step;
-        const isCurrent = i === currentQIndex;
-        const isAnswered = userAnswers[i] !== null;
-        const isCorrect = isEvaluated && solved[i];
-
-        let fill = '#0f172a';
-        let stroke = '#334155';
-        let textFill = '#94a3b8';
-
-        if (isCorrect) {
-          fill = isCurrent ? '#059669' : '#064e3b';
-          stroke = '#fbbf24';
-          textFill = '#fef3c7';
-        } else if (isAnswered && !isEvaluated) {
-          fill = isCurrent ? '#0e7490' : '#164e63';
-          stroke = isCurrent ? '#fde68a' : '#22d3ee';
-          textFill = '#e0f2fe';
-        } else if (isCurrent) {
-          fill = '#1e293b';
-          stroke = '#22d3ee';
-          textFill = '#38bdf8';
-        }
-
-        const path = createSvgEl('path', {
-          d: describeArcSegment(250, 250, 182, 228, start, end),
-          fill,
-          stroke,
-          'stroke-width': isCurrent ? '2.5' : '1.2',
-          class: 'q-segment'
-        });
-
-        path.addEventListener('click', () => selectQuestion(i));
-        group.appendChild(path);
-
-        const pos = polarToCartesian(250, 250, 205, i * step);
-        const text = createSvgEl('text', {
-          x: pos.x,
-          y: pos.y,
-          'text-anchor': 'middle',
-          'dominant-baseline': 'middle',
-          fill: textFill,
-          'font-size': isCurrent ? '14' : '12',
-          'font-weight': isCurrent || isAnswered ? '700' : '500',
-          'pointer-events': 'none'
-        });
-        text.textContent = i + 1;
-        group.appendChild(text);
-      }
-    }
-
-    // Vykreslení středního otočného prstence A/B/C/D
-    function buildAnswerRing() {
-      const group = document.getElementById('answer-ring-group');
-      group.innerHTML = '';
-      const step = 90; // 4 kvadranty
-
-      for (let i = 0; i < 4; i++) {
-        const start = i * step - 45;
-        const end = start + step;
-        const colors = ['#1e1b4b', '#172554', '#1e1b4b', '#172554'];
-
-        const path = createSvgEl('path', {
-          d: describeArcSegment(250, 250, 118, 174, start, end),
-          fill: colors[i],
-          stroke: '#f59e0b',
-          'stroke-width': '2'
-        });
-        group.appendChild(path);
-
-        const pos = polarToCartesian(250, 250, 146, i * step);
-        const text = createSvgEl('text', {
-          x: pos.x,
-          y: pos.y,
-          'text-anchor': 'middle',
-          'dominant-baseline': 'middle',
-          fill: '#fde68a',
-          'font-family': 'Cinzel, serif',
-          'font-size': '26',
-          'font-weight': '800',
-          'pointer-events': 'none'
-        });
-        text.textContent = LETTER_LABELS[i];
-        group.appendChild(text);
-      }
-
-      // Kliknutí na prstenec umožňuje otáčení tažením
-      updateAnswerRingRotation();
-    }
-
-    // Vykreslení vnitřního prstence tajenky (20 písmen)
-    function buildSecretRing() {
-      const group = document.getElementById('secret-ring-group');
-      group.innerHTML = '';
-      const step = 360 / TOTAL_Q;
-
-      for (let i = 0; i < TOTAL_Q; i++) {
-        const start = i * step - step / 2;
-        const end = start + step;
-        const showChar = isEvaluated;
-
-        const path = createSvgEl('path', {
-          d: describeArcSegment(250, 250, 62, 110, start, end),
-          fill: showChar ? 'rgba(245, 158, 11, 0.22)' : '#0f172a',
-          stroke: showChar ? '#fbbf24' : '#1e293b',
-          'stroke-width': '1.2'
-        });
-        group.appendChild(path);
-
-        const pos = polarToCartesian(250, 250, 86, i * step);
-        const text = createSvgEl('text', {
-          x: pos.x,
-          y: pos.y,
-          'text-anchor': 'middle',
-          'dominant-baseline': 'middle',
-          fill: showChar ? '#fef3c7' : '#475569',
-          'font-size': showChar ? '14' : '11',
-          'font-weight': showChar ? '700' : '500',
-          'pointer-events': 'none'
-        });
-        text.textContent = showChar ? displayedChars[i] : '•';
-        group.appendChild(text);
-      }
-    }
-
-    // Aktualizace rotace prstence odpovědí tak, aby vybrané písmeno směřovalo nahoru (0°)
-    function updateAnswerRingRotation() {
-      const group = document.getElementById('answer-ring-group');
-      group.style.transform = `rotate(${answerRingAngle}deg)`;
-
-      // Výpočet, které písmeno (0=A, 1=B, 2=C, 3=D) je právě nahoře
-      const normalized = ((-answerRingAngle % 360) + 360) % 360;
-      selectedOptionIndex = Math.round(normalized / 90) % 4;
-
-      highlightActiveOptionCard();
-    }
-
-    function rotateAnswerRingTo(optionIdx) {
-      // Nejkratší otočení k požadovanému písmenu
-      const targetAngle = -optionIdx * 90;
-      let diff = ((targetAngle - answerRingAngle + 540) % 360) - 180;
-      answerRingAngle += diff;
-      selectedOptionIndex = optionIdx;
-      updateAnswerRingRotation();
-    }
 
     // Vykreslení tabule s tajenkou
     function renderSecretBoard() {
@@ -733,13 +483,11 @@
       }
     }
 
-    // Zobrazení aktivní otázky v pravém panelu
+    // Zobrazení aktivní otázky
     function renderQuestionPanel() {
       const q = QUESTIONS[currentQIndex];
       document.getElementById('q-badge').textContent = `Otázka ${q.id} / ${TOTAL_Q}`;
       document.getElementById('question-text').textContent = q.question;
-      document.getElementById('core-question-num').textContent = q.id;
-      document.getElementById('core-secret-char').textContent = isEvaluated ? displayedChars[currentQIndex] : '?';
 
       const statusEl = document.getElementById('q-status');
       if (userAnswers[currentQIndex] !== null) {
@@ -783,7 +531,8 @@
         `;
 
         btn.addEventListener('click', () => {
-          rotateAnswerRingTo(idx);
+          selectedOptionIndex = idx;
+          highlightActiveOptionCard();
         });
 
         container.appendChild(btn);
@@ -808,10 +557,7 @@
 
     function selectQuestion(index) {
       currentQIndex = (index + TOTAL_Q) % TOTAL_Q;
-      if (userAnswers[currentQIndex] !== null) {
-        rotateAnswerRingTo(userAnswers[currentQIndex]);
-      }
-      buildOuterRing();
+      selectedOptionIndex = userAnswers[currentQIndex] !== null ? userAnswers[currentQIndex] : 0;
       renderSecretBoard();
       renderQuestionPanel();
     }
@@ -819,7 +565,6 @@
     // Uložení volby bez prozrazení správnosti
     function confirmAnswer() {
       userAnswers[currentQIndex] = selectedOptionIndex;
-      buildOuterRing();
       renderSecretBoard();
       renderQuestionPanel();
 
@@ -857,78 +602,15 @@
         }
       }
 
-      buildOuterRing();
-      buildSecretRing();
       renderSecretBoard();
       renderQuestionPanel();
     }
-
-    // =========================================================================
-    // OVLÁDÁNÍ TAŽENÍM MYŠÍ / PRSTEM NA STŘEDNÍM PRSTENCI
-    // =========================================================================
-    const answerRingEl = document.getElementById('answer-ring-group');
-    const svgEl = document.getElementById('cipher-svg');
-    let isDragging = false;
-    let dragStartPointerAngle = 0;
-    let dragStartRingAngle = 0;
-
-    function getPointerAngle(clientX, clientY) {
-      const rect = svgEl.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      return Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI);
-    }
-
-    function onDragStart(e) {
-      isDragging = true;
-      answerRingEl.classList.add('ring-dragging');
-      answerRingEl.classList.remove('ring-transition');
-      const pt = e.touches ? e.touches[0] : e;
-      dragStartPointerAngle = getPointerAngle(pt.clientX, pt.clientY);
-      dragStartRingAngle = answerRingAngle;
-    }
-
-    function onDragMove(e) {
-      if (!isDragging) return;
-      const pt = e.touches ? e.touches[0] : e;
-      const currentAngle = getPointerAngle(pt.clientX, pt.clientY);
-      const delta = currentAngle - dragStartPointerAngle;
-      answerRingAngle = dragStartRingAngle + delta;
-      answerRingEl.style.transform = `rotate(${answerRingAngle}deg)`;
-    }
-
-    function onDragEnd() {
-      if (!isDragging) return;
-      isDragging = false;
-      answerRingEl.classList.remove('ring-dragging');
-      answerRingEl.classList.add('ring-transition');
-      // Přichycení k nejbližšímu 90° kroku (A, B, C, D)
-      answerRingAngle = Math.round(answerRingAngle / 90) * 90;
-      updateAnswerRingRotation();
-    }
-
-    answerRingEl.addEventListener('mousedown', onDragStart);
-    window.addEventListener('mousemove', onDragMove);
-    window.addEventListener('mouseup', onDragEnd);
-    answerRingEl.addEventListener('touchstart', onDragStart, { passive: true });
-    window.addEventListener('touchmove', onDragMove, { passive: true });
-    window.addEventListener('touchend', onDragEnd);
 
     // =========================================================================
     // TLAČÍTKA OVLÁDÁNÍ
     // =========================================================================
     document.getElementById('btn-prev-q').addEventListener('click', () => selectQuestion(currentQIndex - 1));
     document.getElementById('btn-next-q').addEventListener('click', () => selectQuestion(currentQIndex + 1));
-
-    document.getElementById('btn-spin-left').addEventListener('click', () => {
-      answerRingAngle -= 90;
-      updateAnswerRingRotation();
-    });
-
-    document.getElementById('btn-spin-right').addEventListener('click', () => {
-      answerRingAngle += 90;
-      updateAnswerRingRotation();
-    });
 
     document.getElementById('btn-confirm').addEventListener('click', confirmAnswer);
     document.getElementById('btn-evaluate').addEventListener('click', evaluateQuiz);
@@ -943,12 +625,9 @@
       displayedChars = new Array(TOTAL_Q).fill('_');
       isEvaluated = false;
       currentQIndex = 0;
-      answerRingAngle = 0;
+      selectedOptionIndex = 0;
       document.getElementById('finale-banner').classList.add('hidden');
       stopConfetti();
-      buildOuterRing();
-      buildSecretRing();
-      updateAnswerRingRotation();
       renderSecretBoard();
       renderQuestionPanel();
     });
@@ -1015,9 +694,6 @@
 
     // Start aplikace po načtení stránky
     window.addEventListener('DOMContentLoaded', () => {
-      buildOuterRing();
-      buildAnswerRing();
-      buildSecretRing();
       renderSecretBoard();
       renderQuestionPanel();
     });
