@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marvel Vánoční Šifra – Soustředná otáčecí kolečka</title>
+  <!-- Tailwind CSS pro moderní responzivní rozvržení -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel pro slavnostní Marvel nadpisy a Inter pro skvělou čitelnost -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Základní tmavá filmová paleta a animace */
+    :root {
+      --bg-obsidian: #070a13;
+      --bg-panel: rgba(15, 23, 42, 0.78);
+      --gold: #f59e0b;
+      --gold-bright: #fde68a;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --red-marvel: #e11d48;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(225, 29, 72, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 80% 25%, rgba(34, 211, 238, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 50%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Jemná záře portálu */
+    .portal-glow {
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.18), inset 0 0 25px rgba(34, 211, 238, 0.1);
+    }
+
+    .wheel-svg {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    /* Plynulé otáčení prstenců */
+    .ring-transition {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-dragging {
+      transition: none !important;
+      cursor: grabbing !important;
+    }
+
+    /* Segment vnějšího kruhu */
+    .q-segment {
+      cursor: pointer;
+      transition: fill 0.25s ease, stroke 0.25s ease, opacity 0.25s ease;
+    }
+    .q-segment:hover {
+      filter: brightness(1.25);
+    }
+
+    /* Pulzující šipka nahoře (čtecí okénko na 12. hodině) */
+    @keyframes pulseArrow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.8)); }
+      50% { filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.95)); }
+    }
+    .indicator-arrow {
+      animation: pulseArrow 2.4s infinite ease-in-out;
+    }
+
+    /* Karta tajenky */
+    .secret-slot {
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .secret-slot.unlocked {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(16, 185, 129, 0.22));
+      border-color: #fbbf24;
+      color: #fef3c7;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+      transform: translateY(-2px);
+    }
+    .secret-slot.active-slot {
+      border-color: #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+    }
+
+    /* Oslavná animace */
+    @keyframes glowBanner {
+      0%, 100% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.5), 0 0 50px rgba(225, 29, 72, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(253, 230, 138, 0.85), 0 0 70px rgba(34, 211, 238, 0.45); }
+    }
+    .finale-banner {
+      animation: glowBanner 2.2s infinite ease-in-out;
+    }
+
+    /* Canvas pro konfety */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+  <!-- Konfety pro závěrečnou oslavu -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Horní lišta s názvem a tajenkou -->
+  <header class="w-full max-w-7xl mx-auto px-4 pt-5 pb-3">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+      <div>
+        <p class="text-xs uppercase tracking-[0.25em] text-amber-400 font-semibold mb-1">
+          Marvel Cinematic Universe • Vánoční Šifra
+        </p>
+        <h1 class="font-cinzel text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500">
+          Soustředná otáčecí kolečka
+        </h1>
+      </div>
+
+      <!-- Stav a ovládací tlačítka v hlavičce -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-700/80 text-sm flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+          <span>Vyřešeno: <strong id="progress-count" class="text-amber-300">0</strong> / 20</span>
+        </div>
+        <button id="btn-reset" class="px-3.5 py-1.5 rounded-full bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/40 text-rose-200 text-sm font-medium transition cursor-pointer">
+          Resetovat hru
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabule s tajenkou (20 políček) -->
+    <div class="bg-slate-900/80 backdrop-blur-md border border-amber-500/30 rounded-2xl p-3 sm:p-4 portal-glow">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-semibold uppercase tracking-widest text-cyan-300">Odkrytá tajenka</span>
+        <span class="text-xs text-slate-400">★ = bonusová mezera</span>
+      </div>
+      <div id="secret-board" class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+        <!-- Generováno JavaScriptem -->
+      </div>
+    </div>
+
+    <!-- Oslavný banner (skrytý do vyřešení všech 20 otázek) -->
+    <div id="finale-banner" class="hidden mt-4 rounded-2xl bg-gradient-to-r from-amber-900/80 via-slate-900/95 to-emerald-900/80 border-2 border-amber-400 p-5 text-center finale-banner">
+      <p class="text-xs uppercase tracking-[0.3em] text-amber-300 font-bold mb-1">Gratulujeme, Avengere! Všech 20 otázek vyřešeno!</p>
+      <h2 class="font-cinzel text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-amber-400 to-yellow-200 tracking-wide">
+        VÁNOCE HLEDEJ V ROUVY
+      </h2>
+      <p class="text-sm text-slate-200 mt-2">
+        Šifra je kompletně odemčena. Šťastné a veselé Vánoce a mnoho úspěchů na cestách v ROUVY!
+      </p>
+    </div>
+  </header>
+
+  <!-- Hlavní obsah: Vlevo interaktivní kolečka, vpravo panel s otázkou a ovládáním -->
+  <main class="w-full max-w-7xl mx-auto px-4 py-3 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Levý sloupec: Soustředná otáčecí kolečka (SVG) -->
+    <section class="lg:col-span-6 flex flex-col items-center">
+      <div class="relative w-full max-w-[460px] aspect-square mx-auto flex items-center justify-center">
+        <!-- SVG Šifrovací stroj -->
+        <svg id="cipher-svg" viewBox="0 0 500 500" class="w-full h-full wheel-svg drop-shadow-2xl">
+          <defs>
+            <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#0369a1" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="1"/>
+            </radialGradient>
+            <radialGradient id="bgWheelGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </radialGradient>
+            <linearGradient id="goldRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="50%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Vnější dekorativní kruh portálu -->
+          <circle cx="250" cy="250" r="240" fill="url(#bgWheelGrad)" stroke="url(#goldRingGrad)" stroke-width="3" opacity="0.95"/>
+          <circle cx="250" cy="250" r="232" fill="none" stroke="rgba(34,211,238,0.25)" stroke-width="1" stroke-dasharray="6 6"/>
+
+          <!-- 1. Vnější pevný prstenec: 20 očíslovaných políček otázek -->
+          <g id="outer-ring-group"></g>
+
+          <!-- 2. Střední otočný prstenec A: Výběr odpovědi (A, B, C, D) -->
+          <g id="answer-ring-group" class="ring-transition" style="transform-origin: 250px 250px; cursor: grab;"></g>
+
+          <!-- 3. Vnitřní otočný prstenec B: Tajenka (písmena na obvodu) -->
+          <g id="secret-ring-group" class="ring-transition" style="transform-origin: 250px 250px;"></g>
+
+          <!-- Středový Arc Reactor -->
+          <circle cx="250" cy="250" r="56" fill="url(#coreGrad)" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="250" cy="250" r="44" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text id="core-question-num" x="250" y="246" text-anchor="middle" dominant-baseline="middle" fill="#f8fafc" font-family="Cinzel, serif" font-size="22" font-weight="700">1</text>
+          <text id="core-secret-char" x="250" y="272" text-anchor="middle" dominant-baseline="middle" fill="#fde68a" font-size="13" font-weight="700">?</text>
+
+          <!-- Čtecí šipka / okénko nahoře na 12. hodině -->
+          <g class="indicator-arrow">
+            <polygon points="250,24 238,4 262,4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="250" y1="24" x2="250" y2="195" stroke="rgba(251, 191, 36, 0.35)" stroke-width="2" stroke-dasharray="4 4"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Rychlé ovládání otáčení kolečka -->
+      <div class="mt-3 w-full max-w-[460px] flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2 bg-slate-900/75 border border-slate-700/80 rounded-xl p-2.5">
+          <button id="btn-prev-q" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer">
+            ◀ Předchozí otázka
+          </button>
+          <span class="text-xs text-slate-400 text-center">
+            Otáčej kolečkem A/B/C/D<br>nebo klikej na čísla 1–20
+          </span>
+          <button id="btn-next-q" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer">
+            Další otázka ▶
+          </button>
+        </div>
+
+        <div class="flex items-center justify-center gap-3">
+          <button id="btn-spin-left" class="flex-1 py-2.5 px-4 rounded-xl bg-cyan-950/80 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-200 font-semibold text-sm transition cursor-pointer">
+            ⟲ Otočit prstenec vlevo
+          </button>
+          <button id="btn-spin-right" class="flex-1 py-2.5 px-4 rounded-xl bg-cyan-950/80 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-200 font-semibold text-sm transition cursor-pointer">
+            Otočit prstenec vpravo ⟳
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pravý sloupec: Panel s aktivní otázkou, výběrem odpovědi a vysvětlením -->
+    <section class="lg:col-span-6 flex flex-col gap-4">
+      <div class="bg-slate-900/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <!-- Hlavička otázky -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span id="q-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            Otázka 1 / 20
+          </span>
+          <span id="q-status" class="text-xs font-semibold text-slate-400">
+            Čeká na rozluštění
+          </span>
+        </div>
+
+        <!-- Text otázky -->
+        <h2 id="question-text" class="text-lg sm:text-xl font-semibold text-white leading-snug mb-5">
+          Načítám otázku...
+        </h2>
+
+        <!-- 4 možnosti odpovědi (A, B, C, D) -->
+        <div id="options-container" class="grid grid-cols-1 gap-2.5 mb-5">
+          <!-- Generováno JavaScriptem -->
+        </div>
+
+        <!-- Akční tlačítka: Uložit volbu + Nápověda + Vyhodnotit -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-confirm" class="flex-1 min-w-[180px] py-3 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-900/30 transition cursor-pointer">
+            💾 Uložit odpověď
+          </button>
+          <button id="btn-hint" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-medium text-sm transition cursor-pointer">
+            💡 Zobrazit nápovědu
+          </button>
+        </div>
+
+        <!-- Tlačítko pro závěrečné vyhodnocení (aktivní až po zodpovězení všech 20 otázek) -->
+        <button id="btn-evaluate" disabled class="w-full mt-3 py-3.5 px-5 rounded-xl bg-slate-800 text-slate-500 border border-slate-700 font-bold text-sm sm:text-base transition cursor-not-allowed">
+          🔓 Vyhodnotit a odhalit tajenku (0 / 20)
+        </button>
+
+        <!-- Box s nápovědou -->
+        <div id="hint-box" class="hidden mt-4 p-3.5 rounded-xl bg-cyan-950/50 border border-cyan-500/40 text-cyan-100 text-sm">
+          <strong class="text-cyan-300">Nápověda:</strong> <span id="hint-text"></span>
+        </div>
+
+        <!-- Box se zpětnou vazbou / vysvětlením -->
+        <div id="feedback-box" class="hidden mt-4 p-4 rounded-xl border text-sm leading-relaxed">
+          <p id="feedback-title" class="font-bold mb-1"></p>
+          <p id="feedback-text" class="text-slate-200"></p>
+        </div>
+      </div>
+
+      <!-- Stručný návod jak hrát -->
+      <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-4 text-xs text-slate-400 leading-relaxed">
+        <p class="font-semibold text-slate-300 mb-1">Jak šifrovací kolečko funguje?</p>
+        <p>
+          Vyber si číslo otázky (<strong class="text-slate-200">1–20</strong>) na vnějším prstenci. Poté natoč vnitřní prstenec s písmeny
+          <strong class="text-amber-300">A, B, C, D</strong> pod horní zlatou šipku (tažením myší, prstem, tlačítky nebo přímým kliknutím na odpověď)
+          a stiskni <strong class="text-amber-300">Zamknout odpověď</strong>. Za každou správnou odpověď se odhalí jedno písmeno tajenky!
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full max-w-7xl mx-auto px-4 py-4 text-center text-xs text-slate-500">
+    Marvel Cinematic Universe • Vánoční interaktivní šifra • Všechna práva k filmům náleží Marvel Studios
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATA: 20 českých otázek z MCU + mapování na tajenku "VÁNOCE HLEDEJ V ROUVY"
+    // =========================================================================
+    const SECRET_CHARS = [
+      'V', 'Á', 'N', 'O', 'C', 'E', '★',
+      'H', 'L', 'E', 'D', 'E', 'J', 'V', '★',
+      'R', 'O', 'U', 'V', 'Y'
+    ];
+    const FAKE_ALPHABET = 'ABCDEFGHJKLMNOPRSTUVWXZÁÉÍÓÚÝ';
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "Který film v roce 2008 oficiálně odstartoval celý Marvel Cinematic Universe (MCU)?",
+        options: ["Iron Man", "Neuvěřitelný Hulk", "Thor", "Iron Man 2"],
+        correctIndex: 0,
+        hint: "Hlavního hrdinu Tonyho Starka v něm poprvé ztvárnil Robert Downey Jr.",
+        explanation: "Celý MCU odstartoval 2. května 2008 film Iron Man v režii Jona Favreaua. Neuvěřitelný Hulk vyšel až o měsíc později, Thor v roce 2011 a Iron Man 2 v roce 2010."
+      },
+      {
+        id: 2,
+        question: "Který herec ztvárňuje hlavní roli Sama Wilsona (nového Captaina Americy) ve filmu Captain America: Nový svět (2025)?",
+        options: ["Don Cheadle", "Anthony Mackie", "Sebastian Stan", "Chadwick Boseman"],
+        correctIndex: 1,
+        hint: "Dříve v týmu Avengers působil pod přezdívkou Falcon.",
+        explanation: "Sama Wilsona hraje Anthony Mackie, který převzal štít po Stevu Rogersovi. Don Cheadle je War Machine a Sebastian Stan ztvárňuje Buckyho Barnese."
+      },
+      {
+        id: 3,
+        question: "Kdo režíroval film Strážci Galaxie: Volume 3 (2023)?",
+        options: ["Taika Waititi", "Jon Watts", "James Gunn", "Ryan Coogler"],
+        correctIndex: 2,
+        hint: "Tento režisér natočil všechny tři díly Strážců Galaxie a později převzal vedení DC Studios.",
+        explanation: "Třetí díl Strážců Galaxie napsal i režíroval James Gunn. Taika Waititi točil Thora a Jon Watts trilogii Spider-Man."
+      },
+      {
+        id: 4,
+        question: "Která herečka hraje hlavní roli Yeleny Belovy v týmu Thunderbolts* (2025)?",
+        options: ["Scarlett Johansson", "Elizabeth Olsen", "Brie Larson", "Florence Pugh"],
+        correctIndex: 3,
+        hint: "Poprvé se v této roli objevila jako sestra Natashy Romanoff ve filmu Black Widow (2021).",
+        explanation: "Yelenu Belovu ztvárňuje Florence Pugh. Scarlett Johansson hrála Natashu Romanoff (Black Widow) a Elizabeth Olsen Wandu Maximoff."
+      },
+      {
+        id: 5,
+        question: "V jakém roce měl v kinech premiéru film Deadpool & Wolverine?",
+        options: ["2024", "2022", "2023", "2025"],
+        correctIndex: 0,
+        hint: "Byl to jediný celovečerní film Marvel Studios uvedený do kin v daném roce.",
+        explanation: "Deadpool & Wolverine měl premiéru v červenci 2024 a stal se nejvýdělečnějším filmem s přístupností R všech dob."
+      },
+      {
+        id: 6,
+        question: "Který herec ztvárňuje postavu Scotta Langa (Ant-Mana) ve filmu Ant-Man a Wasp: Quantumania?",
+        options: ["Benedict Cumberbatch", "Paul Rudd", "Chris Pratt", "Jeremy Renner"],
+        correctIndex: 1,
+        hint: "Je známý i rolí Mikea v seriálu Přátelé (Friends).",
+        explanation: "Scotta Langa hraje od roku 2015 Paul Rudd. Benedict Cumberbatch je Doctor Strange a Chris Pratt Star-Lord."
+      },
+      {
+        id: 7,
+        question: "Který Kámen nekonečna je ukrytý uvnitř modré krychle zvané Teserakt?",
+        options: ["Kámen času", "Kámen mysli", "Kámen prostoru", "Kámen moci"],
+        correctIndex: 2,
+        hint: "Umožňuje otevírat portály a cestovat vesmírem.",
+        explanation: "V Teseraktu je ukryt modrý Kámen prostoru (Space Stone). Kámen času je zelený (Oko Agamottovo) a Kámen mysli žlutý (v Lokiho žezle)."
+      },
+      {
+        id: 8,
+        question: "Kdo ztvárnil hlavní roli ve filmu Doctor Strange v mnohovesmíru šílenství (2022)?",
+        options: ["Tom Hiddleston", "Oscar Isaac", "Ethan Hawke", "Benedict Cumberbatch"],
+        correctIndex: 3,
+        hint: "Britský herec proslavený také rolí moderního Sherlocka Holmese.",
+        explanation: "Doktora Stephena Strange hraje Benedict Cumberbatch. Tom Hiddleston je Loki a Oscar Isaac hraje Moon Knighta."
+      },
+      {
+        id: 9,
+        question: "Která superhrdinská rodina se dočkala nového filmového zpracování v MCU v roce 2025 s podtitulem První kroky?",
+        options: ["Fantastická 4", "X-Men", "Inhumans", "Eternals"],
+        correctIndex: 0,
+        hint: "Tvoří ji Reed Richards, Sue Storm, Johnny Storm a Ben Grimm.",
+        explanation: "Film The Fantastic Four: First Steps (Fantastická 4: První kroky) oficiálně uvedl slavnou marvelovskou rodinu do MCU."
+      },
+      {
+        id: 10,
+        question: "Který film zakončil tzv. Infinity Sagu v roce 2019?",
+        options: ["Avengers: Infinity War", "Avengers: Endgame", "Captain Marvel", "Black Widow"],
+        correctIndex: 1,
+        hint: "Hrdinové v něm pomocí cestování časem zvrátí Thanosovo lusknutí.",
+        explanation: "Avengers: Endgame (2019) uzavřel příběhovou linii budovanou od roku 2008. Infinity War (2018) byl předposledním dílem před finále."
+      },
+      {
+        id: 11,
+        question: "Kterého padoucha bude hrát Robert Downey Jr. ve filmu Avengers: Doomsday?",
+        options: ["Kang Dobyvatel", "Galactus", "Doctor Doom", "Magneto"],
+        correctIndex: 2,
+        hint: "Kovová maska, zelená kápě a původ z fiktivní Latverie.",
+        explanation: "Na Comic-Conu v San Diegu 2024 bylo překvapivě odhaleno, že se Robert Downey Jr. vrátí do MCU jako Victor von Doom (Doctor Doom)."
+      },
+      {
+        id: 12,
+        question: "Jak se jmenuje dcera Scotta Langa, která v Ant-Man a Wasp: Quantumania nosí zmenšovací oblek?",
+        options: ["Hope van Dyne", "Kate Bishop", "America Chavez", "Cassie Lang"],
+        correctIndex: 3,
+        hint: "V Quantumanii ji ztvárnila herečka Kathryn Newton.",
+        explanation: "Dcera Scotta Langa je Cassie Lang. Hope van Dyne je Wasp, Kate Bishop je nová Hawkeye a America Chavez cestuje multivesmírem."
+      },
+      {
+        id: 13,
+        question: "Který herec ztvárňuje v Thunderbolts* (2025) postavu Alexeie Shostakova neboli Red Guardiana?",
+        options: ["David Harbour", "Wyatt Russell", "Sebastian Stan", "Harrison Ford"],
+        correctIndex: 0,
+        hint: "Diváci ho znají také jako šerifa Jima Hoppera ze seriálu Stranger Things.",
+        explanation: "Ruského supervojáka Red Guardiana hraje David Harbour. Wyatt Russell je U.S. Agent a Sebastian Stan Winter Soldier."
+      },
+      {
+        id: 14,
+        question: "Který režisér se ujal natočení filmu Thunderbolts* (2025)?",
+        options: ["Shawn Levy", "Jake Schreier", "Peyton Reed", "Matt Shakman"],
+        correctIndex: 1,
+        hint: "Dříve režíroval úspěšný seriál Ve při (Beef) pro Netflix.",
+        explanation: "Týmovku Thunderbolts* natočil Jake Schreier. Shawn Levy režíroval Deadpool & Wolverine a Peyton Reed trilogii Ant-Man."
+      },
+      {
+        id: 15,
+        question: "Který herec ztvárnil Thaddeuse Rosse (a Red Hulka) ve filmu Captain America: Nový svět (2025)?",
+        options: ["William Hurt", "Jeff Bridges", "Harrison Ford", "Kurt Russell"],
+        correctIndex: 2,
+        hint: "Legendární představitel Hana Sola a Indiany Jonese.",
+        explanation: "Po úmrtí Williama Hurta převzal roli Thaddeuse 'Thunderbolta' Rosse Harrison Ford, který se ve filmu promění v Red Hulka."
+      },
+      {
+        id: 16,
+        question: "Která režisérská dvojice natočí filmy Avengers: Doomsday a Avengers: Secret Wars?",
+        options: ["Bratři Dufferovi", "Jon Watts a Sam Raimi", "Taika Waititi a James Gunn", "Bratři Russoovi"],
+        correctIndex: 3,
+        hint: "Anthony a Joe již natočili Avengers: Infinity War a Endgame.",
+        explanation: "Bratři Anthony a Joe Russoovi se vracejí ke kormidlu Avengers pro dvě velkolepá finále Multiverse Sagy."
+      },
+      {
+        id: 17,
+        question: "Který skladatel je autorem hlavního hudebního motivu pro filmy Avengers?",
+        options: ["Alan Silvestri", "Michael Giacchino", "Hans Zimmer", "Ludwig Göransson"],
+        correctIndex: 0,
+        hint: "Složil také slavnou hudbu k trilogii Návrat do budoucnosti a Forrestu Gumpovi.",
+        explanation: "Ikonický motiv Avengers vytvořil Alan Silvestri. Michael Giacchino skládal pro Spider-Mana a Doctora Strange, Ludwig Göransson pro Black Panthera."
+      },
+      {
+        id: 18,
+        question: "Z jakého fiktivního kovu je vyroben ikonický štít Captaina Americy?",
+        options: ["Adamantium", "Vibranium", "Uru", "Beskar"],
+        correctIndex: 1,
+        hint: "Tento vzácný kov pochází z afrického království Wakanda.",
+        explanation: "Štít Captaina Americy je vyroben z Vibrania, které pohlcuje vibrace. Adamantium má na kostře Wolverine a z Uru je ukován Thorův Mjolnir."
+      },
+      {
+        id: 19,
+        question: "Jak se jmenuje Thorova mocná sekera ukovaná v Avengers: Infinity War?",
+        options: ["Mjolnir", "Gungnir", "Stormbreaker", "Jarnbjorn"],
+        correctIndex: 2,
+        hint: "Její topůrko vyrobil Groot ze své vlastní ruky.",
+        explanation: "Sekera se jmenuje Stormbreaker a byla ukována v Nidavelliru. Mjolnir je Thorovo původní kladivo a Gungnir je Odinovo kopí."
+      },
+      {
+        id: 20,
+        question: "Který film z roku 2023 oficiálně odstartoval pátou fázi (Phase 5) MCU?",
+        options: ["Strážci Galaxie: Vol. 3", "The Marvels", "Black Panther: Wakanda nechť žije", "Ant-Man a Wasp: Quantumania"],
+        correctIndex: 3,
+        hint: "Poprvé se v něm v kinech jako hlavní záporák objevil Kang Dobyvatel.",
+        explanation: "Pátou fázi (Phase 5) zahájil v únoru 2023 film Ant-Man a Wasp: Quantumania. Black Panther 2 byl posledním filmem čtvrté fáze."
+      }
+    ];
+
+    const LETTER_LABELS = ['A', 'B', 'C', 'D'];
+    const TOTAL_Q = 20;
+
+    // Stav aplikace
+    let currentQIndex = 0; // 0 až 19
+    let selectedOptionIndex = 0; // 0 až 3 (které písmeno A/B/C/D je právě pod horní šipkou)
+    let answerRingAngle = 0; // úhel otočení prstence odpovědí (po 90°)
+    let userAnswers = new Array(TOTAL_Q).fill(null); // uložená volba hráče (0–3 nebo null)
+    let isEvaluated = false; // zda již hráč vyhodnotil celou tajenku
+    let displayedChars = new Array(TOTAL_Q).fill('_'); // aktuálně zobrazené znaky v tajence
+    let solved = new Array(TOTAL_Q).fill(false); // pro vizuální označení správných po vyhodnocení
+
+    // SVG pomocné funkce
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180.0;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function describeArcSegment(cx, cy, innerR, outerR, startAngle, endAngle) {
+      const p1 = polarToCartesian(cx, cy, outerR, startAngle);
+      const p2 = polarToCartesian(cx, cy, outerR, endAngle);
+      const p3 = polarToCartesian(cx, cy, innerR, endAngle);
+      const p4 = polarToCartesian(cx, cy, innerR, startAngle);
+      const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+      return [
+        "M", p1.x, p1.y,
+        "A", outerR, outerR, 0, largeArc, 1, p2.x, p2.y,
+        "L", p3.x, p3.y,
+        "A", innerR, innerR, 0, largeArc, 0, p4.x, p4.y,
+        "Z"
+      ].join(" ");
+    }
+
+    // Vykreslení vnějšího prstence (20 otázek)
+    function buildOuterRing() {
+      const group = document.getElementById('outer-ring-group');
+      group.innerHTML = '';
+      const step = 360 / TOTAL_Q; // 18°
+
+      for (let i = 0; i < TOTAL_Q; i++) {
+        const start = i * step - step / 2;
+        const end = start + step;
+        const isCurrent = i === currentQIndex;
+        const isAnswered = userAnswers[i] !== null;
+        const isCorrect = isEvaluated && solved[i];
+
+        let fill = '#0f172a';
+        let stroke = '#334155';
+        let textFill = '#94a3b8';
+
+        if (isCorrect) {
+          fill = isCurrent ? '#059669' : '#064e3b';
+          stroke = '#fbbf24';
+          textFill = '#fef3c7';
+        } else if (isAnswered && !isEvaluated) {
+          fill = isCurrent ? '#0e7490' : '#164e63';
+          stroke = isCurrent ? '#fde68a' : '#22d3ee';
+          textFill = '#e0f2fe';
+        } else if (isCurrent) {
+          fill = '#1e293b';
+          stroke = '#22d3ee';
+          textFill = '#38bdf8';
+        }
+
+        const path = createSvgEl('path', {
+          d: describeArcSegment(250, 250, 182, 228, start, end),
+          fill,
+          stroke,
+          'stroke-width': isCurrent ? '2.5' : '1.2',
+          class: 'q-segment'
+        });
+
+        path.addEventListener('click', () => selectQuestion(i));
+        group.appendChild(path);
+
+        const pos = polarToCartesian(250, 250, 205, i * step);
+        const text = createSvgEl('text', {
+          x: pos.x,
+          y: pos.y,
+          'text-anchor': 'middle',
+          'dominant-baseline': 'middle',
+          fill: textFill,
+          'font-size': isCurrent ? '14' : '12',
+          'font-weight': isCurrent || isAnswered ? '700' : '500',
+          'pointer-events': 'none'
+        });
+        text.textContent = i + 1;
+        group.appendChild(text);
+      }
+    }
+
+    // Vykreslení středního otočného prstence A/B/C/D
+    function buildAnswerRing() {
+      const group = document.getElementById('answer-ring-group');
+      group.innerHTML = '';
+      const step = 90; // 4 kvadranty
+
+      for (let i = 0; i < 4; i++) {
+        const start = i * step - 45;
+        const end = start + step;
+        const colors = ['#1e1b4b', '#172554', '#1e1b4b', '#172554'];
+
+        const path = createSvgEl('path', {
+          d: describeArcSegment(250, 250, 118, 174, start, end),
+          fill: colors[i],
+          stroke: '#f59e0b',
+          'stroke-width': '2'
+        });
+        group.appendChild(path);
+
+        const pos = polarToCartesian(250, 250, 146, i * step);
+        const text = createSvgEl('text', {
+          x: pos.x,
+          y: pos.y,
+          'text-anchor': 'middle',
+          'dominant-baseline': 'middle',
+          fill: '#fde68a',
+          'font-family': 'Cinzel, serif',
+          'font-size': '26',
+          'font-weight': '800',
+          'pointer-events': 'none'
+        });
+        text.textContent = LETTER_LABELS[i];
+        group.appendChild(text);
+      }
+
+      // Kliknutí na prstenec umožňuje otáčení tažením
+      updateAnswerRingRotation();
+    }
+
+    // Vykreslení vnitřního prstence tajenky (20 písmen)
+    function buildSecretRing() {
+      const group = document.getElementById('secret-ring-group');
+      group.innerHTML = '';
+      const step = 360 / TOTAL_Q;
+
+      for (let i = 0; i < TOTAL_Q; i++) {
+        const start = i * step - step / 2;
+        const end = start + step;
+        const showChar = isEvaluated;
+
+        const path = createSvgEl('path', {
+          d: describeArcSegment(250, 250, 62, 110, start, end),
+          fill: showChar ? 'rgba(245, 158, 11, 0.22)' : '#0f172a',
+          stroke: showChar ? '#fbbf24' : '#1e293b',
+          'stroke-width': '1.2'
+        });
+        group.appendChild(path);
+
+        const pos = polarToCartesian(250, 250, 86, i * step);
+        const text = createSvgEl('text', {
+          x: pos.x,
+          y: pos.y,
+          'text-anchor': 'middle',
+          'dominant-baseline': 'middle',
+          fill: showChar ? '#fef3c7' : '#475569',
+          'font-size': showChar ? '14' : '11',
+          'font-weight': showChar ? '700' : '500',
+          'pointer-events': 'none'
+        });
+        text.textContent = showChar ? displayedChars[i] : '•';
+        group.appendChild(text);
+      }
+    }
+
+    // Aktualizace rotace prstence odpovědí tak, aby vybrané písmeno směřovalo nahoru (0°)
+    function updateAnswerRingRotation() {
+      const group = document.getElementById('answer-ring-group');
+      group.style.transform = `rotate(${answerRingAngle}deg)`;
+
+      // Výpočet, které písmeno (0=A, 1=B, 2=C, 3=D) je právě nahoře
+      const normalized = ((-answerRingAngle % 360) + 360) % 360;
+      selectedOptionIndex = Math.round(normalized / 90) % 4;
+
+      highlightActiveOptionCard();
+    }
+
+    function rotateAnswerRingTo(optionIdx) {
+      // Nejkratší otočení k požadovanému písmenu
+      const targetAngle = -optionIdx * 90;
+      let diff = ((targetAngle - answerRingAngle + 540) % 360) - 180;
+      answerRingAngle += diff;
+      selectedOptionIndex = optionIdx;
+      updateAnswerRingRotation();
+    }
+
+    // Vykreslení tabule s tajenkou
+    function renderSecretBoard() {
+      const board = document.getElementById('secret-board');
+      board.innerHTML = '';
+
+      SECRET_CHARS.forEach((ch, idx) => {
+        const slot = document.createElement('div');
+        const isAnswered = userAnswers[idx] !== null;
+        const isCurrent = idx === currentQIndex;
+        const charToShow = isEvaluated ? displayedChars[idx] : (isAnswered ? '●' : '_');
+
+        slot.className = [
+          'secret-slot',
+          'w-8 h-10 sm:w-9 sm:h-11 rounded-lg border flex flex-col items-center justify-center cursor-pointer select-none',
+          isEvaluated ? 'unlocked' : (isAnswered ? 'bg-cyan-950/60 border-cyan-500/60 text-cyan-200' : 'bg-slate-950/80 border-slate-700 text-slate-500'),
+          isCurrent ? 'active-slot' : ''
+        ].join(' ');
+
+        slot.innerHTML = `
+          <span class="text-sm sm:text-base font-bold leading-none">${charToShow}</span>
+          <span class="text-[9px] mt-0.5 opacity-70">${idx + 1}</span>
+        `;
+        slot.title = `Otázka ${idx + 1}`;
+        slot.addEventListener('click', () => selectQuestion(idx));
+        board.appendChild(slot);
+      });
+
+      const answeredCount = userAnswers.filter((v) => v !== null).length;
+      document.getElementById('progress-count').textContent = answeredCount;
+
+      // Aktualizace tlačítka pro vyhodnocení
+      const evalBtn = document.getElementById('btn-evaluate');
+      if (answeredCount === TOTAL_Q) {
+        evalBtn.disabled = false;
+        evalBtn.textContent = isEvaluated
+          ? '🔄 Znovu vyhodnotit a odhalit tajenku'
+          : '🔓 Vyhodnotit a odhalit tajenku';
+        evalBtn.className = 'w-full mt-3 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-900/30 transition cursor-pointer';
+      } else {
+        evalBtn.disabled = true;
+        evalBtn.textContent = `🔓 Vyhodnotit a odhalit tajenku (${answeredCount} / ${TOTAL_Q})`;
+        evalBtn.className = 'w-full mt-3 py-3.5 px-5 rounded-xl bg-slate-800 text-slate-500 border border-slate-700 font-bold text-sm sm:text-base transition cursor-not-allowed';
+      }
+
+      // Kontrola finální výhry (všech 20 správně po vyhodnocení)
+      const correctCount = solved.filter(Boolean).length;
+      if (isEvaluated && correctCount === TOTAL_Q) {
+        document.getElementById('finale-banner').classList.remove('hidden');
+        startConfetti();
+      } else {
+        document.getElementById('finale-banner').classList.add('hidden');
+        stopConfetti();
+      }
+    }
+
+    // Zobrazení aktivní otázky v pravém panelu
+    function renderQuestionPanel() {
+      const q = QUESTIONS[currentQIndex];
+      document.getElementById('q-badge').textContent = `Otázka ${q.id} / ${TOTAL_Q}`;
+      document.getElementById('question-text').textContent = q.question;
+      document.getElementById('core-question-num').textContent = q.id;
+      document.getElementById('core-secret-char').textContent = isEvaluated ? displayedChars[currentQIndex] : '?';
+
+      const statusEl = document.getElementById('q-status');
+      if (userAnswers[currentQIndex] !== null) {
+        statusEl.textContent = `Uloženo: ${LETTER_LABELS[userAnswers[currentQIndex]]}`;
+        statusEl.className = 'text-xs font-semibold text-cyan-300';
+      } else {
+        statusEl.textContent = 'Zatím neuloženo';
+        statusEl.className = 'text-xs font-semibold text-slate-400';
+      }
+
+      // Reset nápovědy a zpětné vazby (neprozrazujeme správnost před vyhodnocením)
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('hint-text').textContent = q.hint;
+
+      const feedbackBox = document.getElementById('feedback-box');
+      if (isEvaluated) {
+        feedbackBox.className = 'mt-4 p-4 rounded-xl border text-sm leading-relaxed bg-amber-950/40 border-amber-500/40';
+        document.getElementById('feedback-title').textContent = `Vyhodnocený znak na pozici ${q.id}: „${displayedChars[currentQIndex]}“`;
+        document.getElementById('feedback-title').className = 'font-bold mb-1 text-amber-300';
+        document.getElementById('feedback-text').textContent = 'Pokud ti věta v tajence nedává smysl, zkus upravit odpověď a znovu kliknout na tlačítko „Znovu vyhodnotit a odhalit tajenku“.';
+        feedbackBox.classList.remove('hidden');
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      // Vykreslení 4 možností A–D
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.optIndex = idx;
+        btn.className = 'option-card text-left p-3.5 rounded-xl border transition flex items-center gap-3 cursor-pointer bg-slate-800/70 border-slate-700 hover:border-amber-400/70';
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-300 font-cinzel font-bold flex items-center justify-center shrink-0">
+            ${LETTER_LABELS[idx]}
+          </span>
+          <span class="text-sm font-medium text-slate-100">${optText}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          rotateAnswerRingTo(idx);
+        });
+
+        container.appendChild(btn);
+      });
+
+      highlightActiveOptionCard();
+    }
+
+    function highlightActiveOptionCard() {
+      const cards = document.querySelectorAll('.option-card');
+      cards.forEach((card) => {
+        const idx = Number(card.dataset.optIndex);
+        if (idx === selectedOptionIndex) {
+          card.classList.add('border-amber-400', 'bg-amber-950/35', 'ring-1', 'ring-amber-400/50');
+          card.classList.remove('border-slate-700', 'bg-slate-800/70');
+        } else {
+          card.classList.remove('border-amber-400', 'bg-amber-950/35', 'ring-1', 'ring-amber-400/50');
+          card.classList.add('border-slate-700', 'bg-slate-800/70');
+        }
+      });
+    }
+
+    function selectQuestion(index) {
+      currentQIndex = (index + TOTAL_Q) % TOTAL_Q;
+      if (userAnswers[currentQIndex] !== null) {
+        rotateAnswerRingTo(userAnswers[currentQIndex]);
+      }
+      buildOuterRing();
+      renderSecretBoard();
+      renderQuestionPanel();
+    }
+
+    // Uložení volby bez prozrazení správnosti
+    function confirmAnswer() {
+      userAnswers[currentQIndex] = selectedOptionIndex;
+      buildOuterRing();
+      renderSecretBoard();
+      renderQuestionPanel();
+
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.className = 'mt-4 p-3.5 rounded-xl border text-sm leading-relaxed bg-cyan-950/50 border-cyan-500/40';
+      document.getElementById('feedback-title').textContent = `✓ Odpověď ${LETTER_LABELS[selectedOptionIndex]} uložena pro otázku ${currentQIndex + 1}`;
+      document.getElementById('feedback-title').className = 'font-bold mb-0.5 text-cyan-300';
+      document.getElementById('feedback-text').textContent = 'Správnost odpovědí zjistíš až po zodpovězení všech 20 otázek a vyhodnocení tajenky.';
+      feedbackBox.classList.remove('hidden');
+    }
+
+    // Generování náhodného falešného písmene (odlišného od správného)
+    function getRandomFakeChar(realChar) {
+      let candidate = realChar;
+      let attempts = 0;
+      while (candidate === realChar && attempts < 20) {
+        candidate = FAKE_ALPHABET[Math.floor(Math.random() * FAKE_ALPHABET.length)];
+        attempts++;
+      }
+      return candidate;
+    }
+
+    // Závěrečné vyhodnocení celé tajenky
+    function evaluateQuiz() {
+      if (userAnswers.some((v) => v === null)) return;
+      isEvaluated = true;
+
+      for (let i = 0; i < TOTAL_Q; i++) {
+        if (userAnswers[i] === QUESTIONS[i].correctIndex) {
+          solved[i] = true;
+          displayedChars[i] = SECRET_CHARS[i];
+        } else {
+          solved[i] = false;
+          displayedChars[i] = getRandomFakeChar(SECRET_CHARS[i]);
+        }
+      }
+
+      buildOuterRing();
+      buildSecretRing();
+      renderSecretBoard();
+      renderQuestionPanel();
+    }
+
+    // =========================================================================
+    // OVLÁDÁNÍ TAŽENÍM MYŠÍ / PRSTEM NA STŘEDNÍM PRSTENCI
+    // =========================================================================
+    const answerRingEl = document.getElementById('answer-ring-group');
+    const svgEl = document.getElementById('cipher-svg');
+    let isDragging = false;
+    let dragStartPointerAngle = 0;
+    let dragStartRingAngle = 0;
+
+    function getPointerAngle(clientX, clientY) {
+      const rect = svgEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      return Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI);
+    }
+
+    function onDragStart(e) {
+      isDragging = true;
+      answerRingEl.classList.add('ring-dragging');
+      answerRingEl.classList.remove('ring-transition');
+      const pt = e.touches ? e.touches[0] : e;
+      dragStartPointerAngle = getPointerAngle(pt.clientX, pt.clientY);
+      dragStartRingAngle = answerRingAngle;
+    }
+
+    function onDragMove(e) {
+      if (!isDragging) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const currentAngle = getPointerAngle(pt.clientX, pt.clientY);
+      const delta = currentAngle - dragStartPointerAngle;
+      answerRingAngle = dragStartRingAngle + delta;
+      answerRingEl.style.transform = `rotate(${answerRingAngle}deg)`;
+    }
+
+    function onDragEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      answerRingEl.classList.remove('ring-dragging');
+      answerRingEl.classList.add('ring-transition');
+      // Přichycení k nejbližšímu 90° kroku (A, B, C, D)
+      answerRingAngle = Math.round(answerRingAngle / 90) * 90;
+      updateAnswerRingRotation();
+    }
+
+    answerRingEl.addEventListener('mousedown', onDragStart);
+    window.addEventListener('mousemove', onDragMove);
+    window.addEventListener('mouseup', onDragEnd);
+    answerRingEl.addEventListener('touchstart', onDragStart, { passive: true });
+    window.addEventListener('touchmove', onDragMove, { passive: true });
+    window.addEventListener('touchend', onDragEnd);
+
+    // =========================================================================
+    // TLAČÍTKA OVLÁDÁNÍ
+    // =========================================================================
+    document.getElementById('btn-prev-q').addEventListener('click', () => selectQuestion(currentQIndex - 1));
+    document.getElementById('btn-next-q').addEventListener('click', () => selectQuestion(currentQIndex + 1));
+
+    document.getElementById('btn-spin-left').addEventListener('click', () => {
+      answerRingAngle -= 90;
+      updateAnswerRingRotation();
+    });
+
+    document.getElementById('btn-spin-right').addEventListener('click', () => {
+      answerRingAngle += 90;
+      updateAnswerRingRotation();
+    });
+
+    document.getElementById('btn-confirm').addEventListener('click', confirmAnswer);
+    document.getElementById('btn-evaluate').addEventListener('click', evaluateQuiz);
+
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      document.getElementById('hint-box').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      userAnswers = new Array(TOTAL_Q).fill(null);
+      solved = new Array(TOTAL_Q).fill(false);
+      displayedChars = new Array(TOTAL_Q).fill('_');
+      isEvaluated = false;
+      currentQIndex = 0;
+      answerRingAngle = 0;
+      document.getElementById('finale-banner').classList.add('hidden');
+      stopConfetti();
+      buildOuterRing();
+      buildSecretRing();
+      updateAnswerRingRotation();
+      renderSecretBoard();
+      renderQuestionPanel();
+    });
+
+    // =========================================================================
+    // OSLAVNÉ KONFETY (Canvas)
+    // =========================================================================
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function startConfetti() {
+      if (confettiAnimId) return;
+      const colors = ['#fbbf24', '#f59e0b', '#e11d48', '#22d3ee', '#10b981', '#fef3c7'];
+      confettiParticles = Array.from({ length: 140 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+        w: Math.random() * 10 + 5,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3 + 2,
+        speedX: Math.random() * 2 - 1,
+        angle: Math.random() * 360,
+        spin: Math.random() * 6 - 3
+      }));
+
+      function loop() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiParticles.forEach((p) => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.angle += p.spin;
+          if (p.y > confettiCanvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * confettiCanvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    // Start aplikace po načtení stránky
+    window.addEventListener('DOMContentLoaded', () => {
+      buildOuterRing();
+      buildAnswerRing();
+      buildSecretRing();
+      renderSecretBoard();
+      renderQuestionPanel();
+    });
+  </script>
+</body>
+</html>
